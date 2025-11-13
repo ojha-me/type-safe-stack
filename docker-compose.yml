@@ -1,0 +1,31 @@
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: typesafe_stack_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    env_file:
+      - ./backend/.env.db
+    restart: always
+
+  # Django Backend
+  backend:
+    build: ./backend
+    container_name: typesafe_stack_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    command: python -m uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload
+    env_file:
+      - ./backend/.env.db
+      - ./backend/.env
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  postgres_data:
